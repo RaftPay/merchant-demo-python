@@ -32,10 +32,11 @@ python example.py
 | # | 接口 | 方法 |
 |---|------|------|
 | 1 | 代收订单创建 | `client.create_deposit(params)` |
-| 2 | 代付订单创建 | `client.create_payout(params)` |
-| 3 | 订单状态查询 | `client.query_order_status(merchant_order_no)` |
-| 4 | 余额查询 | `client.query_balance()` |
-| 5 | 回调通知处理 | 运行 `callback.py` |
+| 2 | 代收订单创建（直连） | `client.create_deposit(params)` + `directMode=1` |
+| 3 | 代付订单创建 | `client.create_payout(params)` |
+| 4 | 订单状态查询 | `client.query_order_status(merchant_order_no)` |
+| 5 | 余额查询 | `client.query_balance()` |
+| 6 | 回调通知处理 | 运行 `callback.py` |
 
 ## 集成到你的项目
 

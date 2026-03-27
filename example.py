@@ -58,7 +58,10 @@ try:
         'notifyUrl':       CONFIG['notifyUrl'],
         'returnUrl':       CONFIG.get('returnUrl', ''),
         'description':     'Test deposit',
-        # 'payerMobile':   '03001234567',  # 选填
+        'payerMobile':     '03001234567',
+        'payerEmail':      'test@example.com',
+        'payerName':       'Test User',
+        'customerIp':      '1.2.3.4',
     })
     if result.get('result') == 0:
         data = result['data']
@@ -75,9 +78,42 @@ except Exception as e:
 print()
 
 # ============================================================
-# 3. 创建代付订单（手机钱包 MWALLET）
+# 2b. 创建代收订单（直连模式）
 # ============================================================
-print('========== 3. 创建代付订单 (MWALLET) ==========')
+print('========== 2b. 创建代收订单（直连模式） ==========')
+direct_deposit_order_no = 'DEP%d%sD' % (int(time.time()), uuid.uuid4().hex[:8])
+try:
+    result = client.create_deposit({
+        'merchantOrderNo': direct_deposit_order_no,
+        'amount':          '100',
+        'currency':        'PKR',
+        'payType':         'JAZZCASH',
+        'notifyUrl':       CONFIG['notifyUrl'],
+        'returnUrl':       CONFIG.get('returnUrl', ''),
+        'description':     'Test deposit - direct mode',
+        'payerMobile':     '03001234567',
+        'payerEmail':      'test@example.com',
+        'payerName':       'Test User',
+        'customerIp':      '1.2.3.4',
+        'directMode':      1,
+    })
+    if result.get('result') == 0:
+        data = result['data']
+        print('订单创建成功! (直连模式，无收银台链接)')
+        print('平台订单号: %s' % data['orderId'])
+        print('商户订单号: %s' % data['merchantOrderNo'])
+        status_text = statusMap.get(data['status'], '未知')
+        print('订单状态:   %s (%s)' % (data['status'], status_text))
+    else:
+        print('创建失败: %s (code: %s)' % (result.get('message', ''), result.get('result', '')))
+except Exception as e:
+    print('异常: %s' % str(e))
+print()
+
+# ============================================================
+# 4. 创建代付订单（手机钱包 MWALLET）
+# ============================================================
+print('========== 4. 创建代付订单 (MWALLET) ==========')
 payout_order_no = 'WDR%d%s' % (int(time.time()), uuid.uuid4().hex[:8])
 try:
     result = client.create_payout({
@@ -91,6 +127,7 @@ try:
         'accountName':     'Test User',
         'notifyUrl':       CONFIG['notifyUrl'],
         'description':     'Test payout - wallet',
+        'customerIp':      '1.2.3.4',
     })
     if result.get('result') == 0:
         data = result['data']
@@ -105,9 +142,9 @@ except Exception as e:
 print()
 
 # ============================================================
-# 4. 创建代付订单（银行转账 IBFT）
+# 5. 创建代付订单（银行转账 IBFT）
 # ============================================================
-print('========== 4. 创建代付订单 (IBFT) ==========')
+print('========== 5. 创建代付订单 (IBFT) ==========')
 ibft_order_no = 'WDR%d%sB' % (int(time.time()), uuid.uuid4().hex[:8])
 try:
     result = client.create_payout({
@@ -121,6 +158,7 @@ try:
         'bankCode':        'HBL',
         'notifyUrl':       CONFIG['notifyUrl'],
         'description':     'Test payout - bank transfer',
+        'customerIp':      '1.2.3.4',
     })
     if result.get('result') == 0:
         data = result['data']
@@ -135,9 +173,9 @@ except Exception as e:
 print()
 
 # ============================================================
-# 5. 查询订单状态
+# 6. 查询订单状态
 # ============================================================
-print('========== 5. 查询订单状态 ==========')
+print('========== 6. 查询订单状态 ==========')
 try:
     result = client.query_order_status(deposit_order_no)
     if result.get('result') == 0:
