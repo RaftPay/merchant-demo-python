@@ -31,8 +31,8 @@ python example.py
 
 | # | 接口 | 方法 |
 |---|------|------|
-| 1 | 代收订单创建 | `client.create_deposit(params)` |
-| 2 | 代收订单创建（直连） | `client.create_deposit(params)` + `directMode=1` |
+| 1 | 代收订单创建（推荐直连） | `client.create_deposit(params)` + `directMode=1` |
+| 2 | 代收订单创建（收银台模式，可选） | `client.create_deposit(params)` + `directMode=0` |
 | 3 | 代付订单创建 | `client.create_payout(params)` |
 | 4 | 订单状态查询 | `client.query_order_status(merchant_order_no)` |
 | 5 | 余额查询 | `client.query_balance()` |
@@ -53,7 +53,10 @@ result = client.create_deposit({
     'merchantOrderNo': 'YOUR_ORDER_NO',
     'amount':          '100',
     'currency':        'PKR',
+    'payType':         'JAZZCASH',
+    'payerMobile':     '03001234567',
     'notifyUrl':       'https://your-domain.com/callback',
+    'directMode':      1,
 })
 
 # 查询余额

@@ -45,9 +45,9 @@ except Exception as e:
 print()
 
 # ============================================================
-# 2. 创建代收订单
+# 2. 创建代收订单（推荐直连模式）
 # ============================================================
-print('========== 2. 创建代收订单 ==========')
+print('========== 2. 创建代收订单（推荐直连模式） ==========')
 deposit_order_no = 'DEP%d%s' % (int(time.time()), uuid.uuid4().hex[:8])
 try:
     result = client.create_deposit({
@@ -62,13 +62,13 @@ try:
         'payerEmail':      'test@example.com',
         'payerName':       'Test User',
         'customerIp':      '1.2.3.4',
+        'directMode':      1,
     })
     if result.get('result') == 0:
         data = result['data']
-        print('订单创建成功!')
+        print('订单创建成功! (推荐直连模式，无收银台链接)')
         print('平台订单号: %s' % data['orderId'])
         print('商户订单号: %s' % data['merchantOrderNo'])
-        print('收银台链接: %s' % data['payUrl'])
         status_text = statusMap.get(data['status'], '未知')
         print('订单状态:   %s (%s)' % (data['status'], status_text))
     else:
@@ -78,30 +78,31 @@ except Exception as e:
 print()
 
 # ============================================================
-# 2b. 创建代收订单（直连模式）
+# 2b. 创建代收订单（收银台模式，可选）
 # ============================================================
-print('========== 2b. 创建代收订单（直连模式） ==========')
-direct_deposit_order_no = 'DEP%d%sD' % (int(time.time()), uuid.uuid4().hex[:8])
+print('========== 2b. 创建代收订单（收银台模式，可选） ==========')
+cashier_deposit_order_no = 'DEP%d%sC' % (int(time.time()), uuid.uuid4().hex[:8])
 try:
     result = client.create_deposit({
-        'merchantOrderNo': direct_deposit_order_no,
+        'merchantOrderNo': cashier_deposit_order_no,
         'amount':          '100',
         'currency':        'PKR',
         'payType':         'JAZZCASH',
         'notifyUrl':       CONFIG['notifyUrl'],
         'returnUrl':       CONFIG.get('returnUrl', ''),
-        'description':     'Test deposit - direct mode',
+        'description':     'Test deposit - cashier mode',
         'payerMobile':     '03001234567',
         'payerEmail':      'test@example.com',
         'payerName':       'Test User',
         'customerIp':      '1.2.3.4',
-        'directMode':      1,
+        'directMode':      0,
     })
     if result.get('result') == 0:
         data = result['data']
-        print('订单创建成功! (直连模式，无收银台链接)')
+        print('订单创建成功! (收银台模式)')
         print('平台订单号: %s' % data['orderId'])
         print('商户订单号: %s' % data['merchantOrderNo'])
+        print('收银台链接: %s' % data['payUrl'])
         status_text = statusMap.get(data['status'], '未知')
         print('订单状态:   %s (%s)' % (data['status'], status_text))
     else:
@@ -123,8 +124,6 @@ try:
         'payoutMethod':    'MWALLET',
         'payType':         'JAZZCASH',
         'payerMobile':     '03001234567',
-        'accountNumber':   '03001234567',
-        'accountName':     'Test User',
         'notifyUrl':       CONFIG['notifyUrl'],
         'description':     'Test payout - wallet',
         'customerIp':      '1.2.3.4',
